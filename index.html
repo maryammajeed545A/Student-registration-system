@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Registration System</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <style>body {
+  background-color: #f8f9fa;
+}
+
+.card {
+  border-radius: 10px;
+}
+
+.text-danger {
+  font-size: 0.875rem;
+  margin-top: 5px;
+}
+
+.btn {
+  border-radius: 8px;
+}</style>
+  
+</head>
+<body>
+  <div class="container mt-5">
+    <h2 class="text-center mb-4">Student Registration System</h2>
+
+    <!-- Registration Form -->
+    <div class="card p-4 shadow">
+      <form id="studentForm">
+        <input type="hidden" id="editIndex">
+
+        <div class="mb-3">
+          <label class="form-label">Full Name</label>
+          <input type="text" class="form-control" id="fullName">
+          <div class="text-danger small" id="nameError"></div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Email Address</label>
+          <input type="email" class="form-control" id="email">
+          <div class="text-danger small" id="emailError"></div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Phone Number</label>
+          <input type="text" class="form-control" id="phone">
+          <div class="text-danger small" id="phoneError"></div>
+        </div>
+
+        <div class="mb-3">
+          <label class="form-label">Course Name</label>
+          <input type="text" class="form-control" id="course">
+          <div class="text-danger small" id="courseError"></div>
+        </div>
+
+        <button type="submit" class="btn btn-primary w-100" id="submitBtn">Register Student</button>
+      </form>
+    </div>
+
+    <!-- Students Table -->
+    <div class="mt-5">
+      <h4>Registered Students</h4>
+      <div class="table-responsive">
+        <table class="table table-bordered table-striped mt-3">
+          <thead class="table-dark">
+            <tr>
+              <th>#</th>
+              <th>Full Name</th>
+              <th>Email</th>
+              <th>Phone</th>
+              <th>Course</th>
+              <th>Actions</th>
+            </tr>
+          </thead>
+          <tbody id="studentTableBody">
+            <!-- Data will be inserted here by JS -->
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let students = []; // Array to store students
+let editIndex = -1; // To track edit mode
+
+const form = document.getElementById('studentForm');
+const tableBody = document.getElementById('studentTableBody');
+const submitBtn = document.getElementById('submitBtn');
+
+// Form Submit
+form.addEventListener('submit', function(e) {
+  e.preventDefault();
+
+  if(validateForm()) {
+    const student = {
+      name: document.getElementById('fullName').value.trim(),
+      email: document.getElementById('email').value.trim(),
+      phone: document.getElementById('phone').value.trim(),
+      course: document.getElementById('course').value.trim()
+    };
+
+    if(editIndex === -1) {
+      // Add new student
+      students.push(student);
+    } else {
+      // Update existing student
+      students[editIndex] = student;
+      editIndex = -1;
+      submitBtn.textContent = "Register Student";
+    }
+
+    displayStudents();
+    form.reset();
+    clearErrors();
+  }
+});
+
+// Validation Function
+function validateForm() {
+  clearErrors();
+  let isValid = true;
+
+  const name = document.getElementById('fullName').value.trim();
+  const email = document.getElementById('email').value.trim();
+  const phone = document.getElementById('phone').value.trim();
+  const course = document.getElementById('course').value.trim();
+
+  // Name validation
+  if(name === "") {
+    document.getElementById('nameError').textContent = "Full Name is required";
+    isValid = false;
+  }
+
+  // Email validation
+  const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+  if(email === "") {
+    document.getElementById('emailError').textContent = "Email is required";
+    isValid = false;
+  } else if(!emailRegex.test(email)) {
+    document.getElementById('emailError').textContent = "Enter a valid email";
+    isValid = false;
+  }
+
+  // Phone validation
+  const phoneRegex = /^[0-9]{11}$/;
+  if(phone === "") {
+    document.getElementById('phoneError').textContent = "Phone Number is required";
+    isValid = false;
+  } else if(!phoneRegex.test(phone)) {
+    document.getElementById('phoneError').textContent = "Enter 11 digit phone number";
+    isValid = false;
+  }
+
+  // Course validation
+  if(course === "") {
+    document.getElementById('courseError').textContent = "Course Name is required";
+    isValid = false;
+  }
+
+  return isValid;
+}
+
+// Display Students in Table
+function displayStudents() {
+  tableBody.innerHTML = "";
+  students.forEach((student, index) => {
+    const row = `
+      <tr>
+        <td>${index + 1}</td>
+        <td>${student.name}</td>
+        <td>${student.email}</td>
+        <td>${student.phone}</td>
+        <td>${student.course}</td>
+        <td>
+          <button class="btn btn-warning btn-sm" onclick="editStudent(${index})">Edit</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteStudent(${index})">Delete</button>
+        </td>
+      </tr>
+    `;
+    tableBody.innerHTML += row;
+  });
+}
+
+// Edit Student
+function editStudent(index) {
+  const student = students[index];
+  document.getElementById('fullName').value = student.name;
+  document.getElementById('email').value = student.email;
+  document.getElementById('phone').value = student.phone;
+  document.getElementById('course').value = student.course;
+
+  editIndex = index;
+  submitBtn.textContent = "Update Student";
+}
+
+// Delete Student
+function deleteStudent(index) {
+  if(confirm("Are you sure you want to delete this record?")) {
+    students.splice(index, 1);
+    displayStudents();
+  }
+}
+
+// Clear Error Messages
+function clearErrors() {
+  document.getElementById('nameError').textContent = "";
+  document.getElementById('emailError').textContent = "";
+  document.getElementById('phoneError').textContent = "";
+  document.getElementById('courseError').textContent = "";
+}
+  </script>
+</body>
+</html>
